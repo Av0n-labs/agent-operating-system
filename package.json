@@ -1,0 +1,32 @@
+{
+  "name": "shadow-os-dashboard",
+  "version": "1.0.0",
+  "description": "SHADOW OS — Multi-Agent LLM Operating System with DAG/CPM Scheduling, UCB1 Bandit Routing, Circuit Breakers, SHA-256 Prompt Cache, Hash-Chained Audit Ledger, and Sci-Fi HUD.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "check": "node --check server.js && node --check src/store.js && node --check src/capabilities.js && node --check src/obsidian.js && node --check src/openjarvis.js && node --check src/engine/dag.js && node --check src/engine/router.js && node --check src/engine/resilience.js && node --check src/engine/context.js && node --check src/engine/ledger.js && node --check src/agents.js && node --check src/repos.js && node --check src/orchestrator.js && node --check src/launcher.js && node --check src/app.js && node --check public/openjarvis-studio.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "shadow-os",
+    "ai-agents",
+    "llm-os",
+    "dag-scheduler",
+    "ucb1-bandit",
+    "circuit-breaker",
+    "orchestrator",
+    "mcp",
+    "claude",
+    "muse",
+    "gpt",
+    "grok",
+    "gemini"
+  ],
+  "license": "MIT"
+}

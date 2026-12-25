@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHADOW OS — Multi-Agent Control Plane</title>
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <div id="app" class="hud-shell">
+    <!-- ROW 1: TOP BAND (ZONES 1, 2, 3) -->
+    <div class="hud-top-band">
+      <!-- ZONE 1: TOP-LEFT IDENTITY & RING BADGE -->
+      <section id="zone1Identity" class="hud-panel zone-1" aria-label="SHADOW OS Identity">
+        <div class="z1-header-lines">
+          <div class="z1-line"><span class="z1-lbl">Host</span> <span id="z1Host" class="hud-ellipsis-inline">shadow-core</span></div>
+          <div class="z1-line"><span class="z1-lbl">Runtime</span> <span id="z1Platform" class="hud-ellipsis-inline">darwin · node</span></div>
+          <div class="z1-line"><span class="z1-lbl">Mesh</span> <span id="z1MeshLink" class="hud-ellipsis-inline">Connecting</span></div>
+        </div>
+        <div class="z1-badge-row">
+          <button id="z1CoreBadgeBtn" type="button" class="shadow-ring-btn" title="Return to Command Hub" aria-label="SHADOW Core Home">
+            <svg viewBox="0 0 80 80" width="60" height="60" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="var(--hud-cyan-faint)" stroke="var(--hud-hairline-strong)" stroke-width="1.5" />
+              <circle cx="40" cy="40" r="28" fill="none" stroke="var(--hud-cyan)" stroke-width="1.5" stroke-dasharray="14 6" class="spin-slow" />
+              <text x="40" y="43" text-anchor="middle" font-size="9" font-weight="600" letter-spacing="0.4" fill="var(--hud-text)">SHADOW</text>
+            </svg>
+          </button>
+
+          <div class="z1-sigil-box" title="Mesh Integrity">
+            <div class="z1-sigil-row">
+              <span class="sig-dot" aria-hidden="true"></span>
+              <span id="z1BotsReady" class="z1-sigil-stat">Bots 5/5</span>
+            </div>
+            <span id="z1DiskSync" class="z1-sigil-stat z1-stat-good">Disk sync</span>
+          </div>
+
+          <button id="z1InspectorTrigger" type="button" class="z1-crest-btn" title="Open Active Bot Inspector" aria-label="Open Active Bot Inspector">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <path d="M9 9h6M9 12h6M9 15h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span class="z1-chevrons" aria-hidden="true">
+              <i class="z1-chev is-on"></i>
+              <i class="z1-chev is-on"></i>
+              <i class="z1-chev"></i>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ZONE 2: TOP-CENTER QUICK ACTIONS & ACTIVE MEDIATOR STATUS -->
+      <section id="zone2CommandHub" class="hud-panel zone-2" aria-label="SHADOW OS Quick Actions">
+        <div id="hudQuickPills" class="z2-pills" aria-label="Quick Actions">
+          <button type="button" class="hud-pill" data-quick="probe">Probe</button>
+          <button type="button" class="hud-pill hud-pill-oj" data-quick="openjarvis">OpenJarvis</button>
+          <button type="button" class="hud-pill" data-quick="clone">Clone</button>
+          <button type="button" class="hud-pill" data-quick="test-all">Test all</button>
+          <button type="button" class="hud-pill" data-quick="sim-429">Sim 429</button>
+          <button type="button" class="hud-pill" data-quick="launch">Launch</button>
+          <button type="button" class="hud-pill" data-quick="config">Config</button>
+          <button type="button" class="hud-pill" data-quick="system">System</button>
+          <button id="toggleBothPanelsBtn" type="button" class="hud-pill" data-quick="toggle-panels" title="Slide Hide or Show Both Side Panels">Hide sides</button>
+        </div>
+        <div class="z2-status-bar">
+          <span class="z2-status-lead"><span class="sig-dot" aria-hidden="true"></span><span class="hud-kicker">Mesh status</span></span>
+          <span id="z2ActiveGoalLabel" class="hud-ellipsis cmd-goal-tag">Mesh ready</span>
+        </div>
+      </section>
+
+      <!-- ZONE 3: TOP-RIGHT MERGED DATE, TIME & SYSTEM STATUS -->
+      <section id="zone3DateBadge" class="hud-panel zone-3" aria-label="System Date, Time and Status">
+        <div class="z3-date-col">
+          <div id="z3Day" class="z3-day">26</div>
+          <div id="z3Month" class="z3-month">Nov</div>
+          <div id="z3WeekdayStatus" class="z3-status">Thu · Online</div>
+          <div id="z3Port" class="z3-port">:3000</div>
+        </div>
+        <div class="z3-time-col">
+          <div id="z7Clock" class="z7-clock">00:00:00</div>
+          <div id="z7HostSub" class="z7-host-sub hud-ellipsis">shadow · localhost</div>
+          <div class="z7-sys-info">
+            <div>Operator: <span id="z3OperatorName">SHADOW</span></div>
+            <div>Uptime: <span id="z7Uptime">00:00:00</span></div>
+          </div>
+          <div class="z7-ctrl-btns">
+            <button id="z7PauseAllBtn" type="button" class="z7-mini-ctrl">Pause all</button>
+            <button id="z7ProbeBtn" type="button" class="z7-mini-ctrl">Probe</button>
+            <button id="z7LaunchBtn" type="button" class="z7-mini-ctrl">Launch</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ROW 2: MIDDLE BAND (SLIDEABLE LEFT PANEL, CENTRAL HUB, SLIDEABLE RIGHT PANEL) -->
+    <div id="hudMainBand" class="hud-main-band">
+      <div class="side-edge-trigger is-left">
+        <button id="toggleLeftPanelBtn" type="button" class="side-popout-btn" aria-expanded="true" aria-controls="zone4LeftRail" title="Toggle Telemetry &amp; Radar Panel">
+          <svg class="side-handle-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="side-handle-label">Logs</span>
+        </button>
+      </div>
+
+      <!-- ZONE 4: LEFT SLIDEABLE TELEMETRY LOGS & MESH RADAR -->
+      <section id="zone4LeftRail" class="zone-4" aria-label="Telemetry Logs and Radar">
+        <div class="z4-stack">
+          <div id="z4EventLogPanel" class="hud-panel z4-log-panel">
+            <div class="z4-log-head">
+              <span class="hud-kicker">Telemetry log</span>
+              <div class="panel-head-actions">
+                <span id="z4LogBadge" class="z2-col-sub">All</span>
+                <button id="hideLeftPanelBtn" type="button" class="panel-slide-btn" title="Slide Hide Left Panel" aria-label="Slide Hide Left Panel">
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            </div>
+            <div id="z4LogList" class="hud-scroll-list z4-log-list"></div>
+            <div class="z4-log-dots" aria-label="Log Filter Pages">
+              <button type="button" class="z4-page-dot is-active" data-log-filter="all" title="All Events">1</button>
+              <button type="button" class="z4-page-dot" data-log-filter="runs" title="Orchestration Runs">2</button>
+              <button type="button" class="z4-page-dot" data-log-filter="bots" title="Bot Activity">3</button>
+              <button type="button" class="z4-page-dot" data-log-filter="repos" title="Repos &amp; Runtime">4</button>
+            </div>
+          </div>
+
+          <div id="z4MeshRadar" class="hud-panel z4-radar-panel">
+            <svg id="z4RadarSvg" viewBox="0 0 100 100" width="68" height="68" aria-label="Local Mesh Radar">
+              <circle cx="50" cy="50" r="42" fill="var(--hud-cyan-faint)" stroke="var(--hud-hairline-strong)" stroke-width="1.2" />
+              <circle cx="50" cy="50" r="28" fill="none" stroke="var(--hud-hairline)" stroke-width="1" />
+              <circle cx="50" cy="50" r="14" fill="none" stroke="var(--hud-hairline)" stroke-width="1" />
+              <line x1="8" y1="50" x2="92" y2="50" stroke="var(--hud-hairline)" stroke-width="1" />
+              <line x1="50" y1="8" x2="50" y2="92" stroke="var(--hud-hairline)" stroke-width="1" />
+              <circle id="radarBlipClaude" cx="28" cy="28" r="3" fill="var(--hud-emerald)" />
+              <circle id="radarBlipMuse" cx="28" cy="72" r="3" fill="var(--hud-cyan)" />
+              <circle id="radarBlipGpt" cx="72" cy="28" r="3" fill="var(--hud-emerald)" />
+              <circle id="radarBlipGrok" cx="72" cy="72" r="3" fill="var(--hud-cyan)" />
+              <circle id="radarBlipGemini" cx="50" cy="30" r="3" fill="var(--hud-emerald)" />
+            </svg>
+            <div class="z4-radar-meta">
+              <div class="hud-kicker">Local mesh</div>
+              <div id="z4ReadyCount" class="z4-radar-line">5/5 ready</div>
+              <div id="z4AvgLatency" class="z4-radar-line">Avg 0 ms</div>
+              <div id="z4RateGuard" class="z4-radar-line z4-guard-ok">Rate guard: armed</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONE 5: CENTER RADIAL CORE SVG & BORDERLESS REPLY STREAM -->
+      <section id="zone5CenterCore" class="zone-5" aria-label="SHADOW OS Radial Core">
+        <div class="core-top-spacer" aria-hidden="true"></div>
+        <div id="coreHubDock" class="core-hub-dock">
+          <svg id="shadowCoreSvg" viewBox="0 0 600 600" role="img" aria-label="SHADOW OS Radial Core"></svg>
+        </div>
+        <div id="centerChatViewport" class="center-chat-viewport" aria-live="polite" aria-label="Command Replies">
+          <div id="centerChatStream" class="center-chat-stream"></div>
+        </div>
+      </section>
+
+      <!-- ZONE 6: RIGHT PANEL (PIPELINE, COOLDOWN RING, 4 BOT CARDS, GAUGES, TASK QUEUE) -->
+      <section id="zone6RightPanel" class="hud-panel zone-6" aria-label="Bot Control and Status Panel">
+        <div class="z6-top-strip">
+          <div id="z6PipelineCard" class="z6-pipeline-card">
+            <div class="z6-pipe-head">
+              <span class="hud-kicker">Active pipeline</span>
+              <div class="panel-head-actions">
+                <span id="z6PipeStatus" class="z2-col-sub">Ready</span>
+                <button id="hideRightPanelBtn" type="button" class="panel-slide-btn" title="Slide Hide Right Panel" aria-label="Slide Hide Right Panel">
+                  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+              </div>
+            </div>
+            <div id="z6PipeTitle" class="hud-ellipsis z6-pipe-title">SHADOW 5-bot mesh online</div>
+            <div id="z6PipeSub" class="hud-ellipsis z6-pipe-sub">Select a bot or dispatch a command</div>
+          </div>
+
+          <div class="z6-cooldown-wrap" title="Rate-Limit Cooldown / Sync Heartbeat">
+            <svg id="z6CooldownSvg" viewBox="0 0 80 80" width="60" height="60" aria-label="Cooldown and Heartbeat Timer">
+              <circle cx="40" cy="40" r="34" fill="var(--hud-cyan-faint)" stroke="var(--hud-hairline-strong)" stroke-width="1.5" />
+              <circle id="z6RingArc" cx="40" cy="40" r="29" fill="none" stroke="var(--hud-cyan)" stroke-width="3" stroke-dasharray="182.2" stroke-dashoffset="28" stroke-linecap="round" transform="rotate(-90 40 40)" />
+              <text id="z6RingTimer" x="40" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--hud-text)">00:00</text>
+              <text id="z6RingLabel" x="40" y="52" text-anchor="middle" font-size="7.5" font-weight="500" fill="var(--hud-emerald)">Sync ok</text>
+            </svg>
+          </div>
+        </div>
+
+        <div id="z6RateBanner" class="z6-rate-banner hidden" role="status">
+          <span id="z6RateBannerText" class="hud-ellipsis">HTTP 429 rate limit cooldown</span>
+        </div>
+
+        <div id="z6BotCards" class="z6-bots-grid" aria-label="Connected Bots">
+          <article class="bot-card" data-bot="claude">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">Claude</h3>
+              <span class="bot-status-pill" data-bot-status="claude">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="claude">Anthropic · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="claude">REQ 0 · 0ms</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="claude"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="claude">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="claude">Config</button>
+            </div>
+          </article>
+
+          <article class="bot-card" data-bot="muse">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">Muse</h3>
+              <span class="bot-status-pill" data-bot-status="muse">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="muse">Muse · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="muse">REQ 0 · 0ms</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="muse"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="muse">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="muse">Config</button>
+            </div>
+          </article>
+
+          <article class="bot-card" data-bot="gpt">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">GPT</h3>
+              <span class="bot-status-pill" data-bot-status="gpt">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="gpt">OpenAI · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="gpt">REQ 0 · 0ms</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="gpt"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="gpt">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="gpt">Config</button>
+            </div>
+          </article>
+
+          <article class="bot-card" data-bot="grok">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">Grok</h3>
+              <span class="bot-status-pill" data-bot-status="grok">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="grok">xAI · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="grok">REQ 0 · 0ms</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="grok"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="grok">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="grok">Config</button>
+            </div>
+          </article>
+
+          <article class="bot-card" data-bot="gemini">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">Gemini</h3>
+              <span class="bot-status-pill" data-bot-status="gemini">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="gemini">Google · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="gemini">TOK 0 · REQ 0 · LOAD 0%</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="gemini"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="gemini">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="gemini">Config</button>
+            </div>
+          </article>
+
+          <article class="bot-card" data-bot="antigravity">
+            <div class="bot-card-head">
+              <h3 class="bot-card-name">Antigravity</h3>
+              <span class="bot-status-pill" data-bot-status="antigravity">online</span>
+            </div>
+            <div class="bot-card-meta hud-ellipsis" data-bot-meta="antigravity">DeepMind · auto</div>
+            <div class="bot-card-telemetry hud-ellipsis" data-bot-telemetry="antigravity">TOK 0 · REQ 0 · LOAD 0%</div>
+            <div class="bot-quota-track"><div class="bot-quota-fill" data-bot-bar="antigravity"></div></div>
+            <div class="bot-card-actions">
+              <button type="button" class="hud-mini-btn" data-bot-prompt="antigravity">Prompt</button>
+              <button type="button" class="hud-mini-btn hud-mini-btn-accent" data-bot-config="antigravity">Config</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="z6-rings-row">
+          <div class="z6-gauge-card z6-gauge-primary">
+            <svg viewBox="0 0 68 68" width="48" height="48" aria-label="Token Core Gauge">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="var(--hud-hairline-strong)" stroke-width="4" />
+              <circle id="z6TokenArc" cx="34" cy="34" r="28" fill="none" stroke="var(--hud-cyan)" stroke-width="4" stroke-dasharray="175.9" stroke-dashoffset="44" transform="rotate(-90 34 34)" />
+              <text id="z6TokensVal" x="34" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="var(--hud-text)">0K</text>
+            </svg>
+            <div class="z6-gauge-meta">
+              <div class="hud-kicker">Token core</div>
+              <div id="z6QuotaPctText" class="z6-gauge-sub">Quota 100%</div>
+              <div id="z6ReqTotalText" class="z6-gauge-sub">0 req</div>
+            </div>
+          </div>
+
+          <div class="z6-gauge-card z6-gauge-secondary">
+            <svg viewBox="0 0 68 68" width="40" height="40" aria-label="Checkpoints Gauge">
+              <circle cx="34" cy="34" r="28" fill="none" stroke="var(--hud-hairline)" stroke-width="3" />
+              <circle id="z6CheckpointArc" cx="34" cy="34" r="28" fill="none" stroke="var(--hud-secondary)" stroke-width="3" stroke-dasharray="175.9" stroke-dashoffset="20" transform="rotate(-90 34 34)" />
+              <text id="z6CheckpointsVal" x="34" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="var(--hud-text)">0</text>
+            </svg>
+            <div class="z6-gauge-meta">
+              <div class="hud-kicker">Checkpoints</div>
+              <div id="z6RunsText" class="z6-gauge-sub">Runs: 0</div>
+              <div id="z6ReposText" class="z6-gauge-sub">Repos: 0 · Disk ok</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="z6-queue-wrap">
+          <div class="z2-col-head">
+            <span class="hud-kicker">Task queue &amp; outputs</span>
+            <span id="z6QueueCount" class="z2-col-sub">0 items</span>
+          </div>
+          <div id="z6TaskQueue" class="hud-scroll-list z6-queue-list"></div>
+        </div>
+      </section>
+
+      <div class="side-edge-trigger is-right">
+        <button id="toggleRightPanelBtn" type="button" class="side-popout-btn" aria-expanded="true" aria-controls="zone6RightPanel" title="Toggle All LLMs &amp; Antigravity Usage">
+          <svg class="side-handle-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="side-handle-label">Usage</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ROW 3: BOTTOM COMMAND COMPOSER (ZONE 7) -->
+    <footer id="zone7BottomBar" class="zone-7" aria-label="Command and LLM Composer">
+      <form id="commandDispatchForm" class="composer-box" aria-label="Command Dispatch">
+        <div class="composer-input-row">
+          <input id="cmdPromptInput" name="prompt" type="text" class="composer-input" placeholder="Dispatch prompt, @agent, or /command" autocomplete="off" />
+          <span id="cmdObsidianChip" class="composer-attach-chip hidden">
+            <span id="cmdObsidianChipText" class="hud-ellipsis">Note</span>
+            <button id="cmdObsidianClearBtn" type="button" class="composer-attach-x" title="Detach Note">×</button>
+          </span>
+        </div>
+        <div class="composer-toolbar">
+          <div class="composer-left">
+            <div class="composer-plus-wrap">
+              <button id="cmdPlusBtn" type="button" class="composer-plus-btn" title="Quick Actions &amp; Capabilities" aria-haspopup="true" aria-expanded="false">+</button>
+              <div id="cmdPlusMenu" class="composer-plus-menu hidden" role="menu">
+                <button type="button" class="composer-menu-item" data-plus-action="openjarvis">OpenJarvis Studio (Core, Memory &amp; Agents)</button>
+                <button type="button" class="composer-menu-item" data-plus-action="oj-memory-index">Index Workspace into OpenJarvis Memory</button>
+                <button type="button" class="composer-menu-item" data-plus-action="system">Capabilities &amp; Settings</button>
+                <button type="button" class="composer-menu-item" data-plus-action="obsidian-attach">Attach Obsidian Note</button>
+                <button type="button" class="composer-menu-item" data-plus-action="obsidian-save">Save Last Output to Obsidian</button>
+                <button type="button" class="composer-menu-item" data-plus-action="clone">Clone Repository</button>
+                <button type="button" class="composer-menu-item" data-plus-action="probe">Probe Mesh</button>
+                <button type="button" class="composer-menu-item" data-plus-action="test-all">Test All LLMs</button>
+                <button type="button" class="composer-menu-item" data-plus-action="config">Open Bot Config</button>
+              </div>
+            </div>
+            <select id="cmdTargetSelect" name="target" aria-label="Target LLM or Router" class="composer-select">
+              <option value="j">J · Auto Router (ASMOSS / Claude)</option>
+              <option value="openjarvis">OpenJarvis · Local Engine</option>
+              <option value="oj-react">OpenJarvis · ReAct Agent</option>
+              <option value="oj-research">OpenJarvis · Deep Research</option>
+              <option value="asmoss">ASMOSS (Local · Cost-Saver)</option>
+              <option value="cortex">Cortex (Secondary Backend)</option>
+              <option value="claude">Claude Code (Primary)</option>
+              <option value="muse">Muse (Mediator)</option>
+              <option value="gpt">GPT (OpenAI)</option>
+              <option value="grok">Grok (xAI)</option>
+              <option value="gemini">Gemini (Google)</option>
+              <option value="antigravity">Antigravity (IDE · Gemini 4)</option>
+              <option value="all">All 5 (Broadcast)</option>
+            </select>
+            <button id="cmdEditConfigBtn" type="button" class="composer-chip-btn" title="Open Selected LLM Config">Config</button>
+            <button id="cmdSystemBtn" type="button" class="composer-chip-btn" title="Open Capabilities &amp; Customization">System</button>
+          </div>
+          <div class="composer-right">
+            <button id="cmdVoiceModeBtn" type="button" class="composer-chip-btn" title="Toggle Local Voice / OpenAI Live Voice">Local mic</button>
+            <button id="cmdVoiceBtn" type="button" class="composer-mic-btn" title="Start Voice Input / Live Voice" aria-label="Voice Input">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button id="cmdBuildBtn" type="button" class="composer-build-btn" title="Start Multi-Step Orchestrated Build">Build</button>
+            <button id="cmdSendBtn" type="submit" class="composer-send-btn" title="Send Instruction" aria-label="Send Instruction">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </footer>
+  </div>
+
+  <!-- BOT INSPECTOR DRAWER -->
+  <div id="inspectorOverlay" class="hud-overlay hidden" aria-hidden="true">
+    <aside id="inspectorDrawer" class="hud-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerBotName">
+      <div class="drawer-header">
+        <div>
+          <div id="drawerBotProvider" class="drawer-kicker">SHADOW Bot Inspector</div>
+          <h2 id="drawerBotName" class="drawer-title">Bot Inspector</h2>
+        </div>
+        <button id="closeDrawerBtn" type="button" class="hud-icon-btn" aria-label="Close">×</button>
+      </div>
+      <div id="drawerTabs" class="drawer-tabs">
+        <button type="button" class="drawer-jump-btn is-active" data-jump="inspStatusSection">Status</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspConfigSection">Config &amp; Key</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspPromptSection">Prompt</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspMcpSection">MCP</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspSkillsSection">Skills</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspPluginsSection">Plugins</button>
+        <button type="button" class="drawer-jump-btn" data-jump="inspLogsSection">Logs</button>
+      </div>
+      <div id="drawerBody" class="drawer-body hud-scroll-list"></div>
+    </aside>
+  </div>
+
+  <!-- CAPABILITIES, ROUTER, VOICE, OBSIDIAN & CUSTOMIZATION DRAWER -->
+  <div id="capabilitiesOverlay" class="hud-overlay hidden" aria-hidden="true">
+    <aside id="capabilitiesDrawer" class="hud-drawer hud-drawer-wide" role="dialog" aria-modal="true" aria-labelledby="capDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">SHADOW OS · Capabilities &amp; Customization</div>
+          <h2 id="capDrawerTitle" class="drawer-title">System Control Studio</h2>
+        </div>
+        <button id="closeCapabilitiesBtn" type="button" class="hud-icon-btn" aria-label="Close">×</button>
+      </div>
+      <div id="capTabs" class="drawer-tabs">
+        <button type="button" class="drawer-jump-btn is-active" data-cap-tab="backends">Backends &amp; ASMOSS</button>
+        <button type="button" class="drawer-jump-btn" data-cap-tab="router">J · Model Router</button>
+        <button type="button" class="drawer-jump-btn" data-cap-tab="voice">Voice (Local &amp; Live)</button>
+        <button type="button" class="drawer-jump-btn" data-cap-tab="obsidian">Obsidian Vault</button>
+        <button type="button" class="drawer-jump-btn" data-cap-tab="customize">Customize OS</button>
+      </div>
+      <div id="capabilitiesBody" class="drawer-body hud-scroll-list"></div>
+    </aside>
+  </div>
+
+  <!-- OPENJARVIS FULL-FEATURE HOLOGRAPHIC STUDIO -->
+  <div id="openjarvisOverlay" class="hud-overlay hidden" aria-hidden="true">
+    <aside id="openjarvisDrawer" class="hud-drawer hud-drawer-oj" role="dialog" aria-modal="true" aria-labelledby="ojDrawerTitle">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">SHADOW OS × OpenJarvis · On-Device Core</div>
+          <h2 id="ojDrawerTitle" class="drawer-title">OpenJarvis Studio</h2>
+        </div>
+        <div class="insp-actions-row">
+          <span id="ojHeaderStatusPill" class="insp-key-badge">Probing</span>
+          <button id="closeOpenJarvisBtn" type="button" class="hud-icon-btn" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div id="ojTabs" class="drawer-tabs">
+        <button type="button" class="drawer-jump-btn is-active" data-oj-tab="core">Core &amp; Energy</button>
+        <button type="button" class="drawer-jump-btn" data-oj-tab="agents">Agents &amp; Tasks</button>
+        <button type="button" class="drawer-jump-btn" data-oj-tab="memory">Memory &amp; Research</button>
+        <button type="button" class="drawer-jump-btn" data-oj-tab="traces">Traces &amp; Learning</button>
+        <button type="button" class="drawer-jump-btn" data-oj-tab="connectors">Connectors &amp; Digest</button>
+        <button type="button" class="drawer-jump-btn" data-oj-tab="security">Security &amp; Speech</button>
+      </div>
+      <div id="openjarvisBody" class="drawer-body hud-scroll-list"></div>
+    </aside>
+  </div>
+
+  <!-- REPO WORKSPACE MODAL -->
+  <div id="repoModalOverlay" class="hud-overlay hidden" aria-hidden="true">
+    <div id="repoModalCard" class="hud-modal" role="dialog" aria-modal="true" aria-labelledby="repoModalTitle">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">SHADOW Multi-Repo Workspace</div>
+          <h2 id="repoModalTitle" class="drawer-title">Workspace Repositories</h2>
+        </div>
+        <button id="closeRepoModalBtn" type="button" class="hud-icon-btn" aria-label="Close">×</button>
+      </div>
+      <div id="repoModalBody" class="drawer-body hud-scroll-list">
+        <form id="cloneRepoForm" class="repo-clone-form">
+          <input id="repoUrlInput" name="repoUrl" type="text" class="hud-input" placeholder="owner/repo or repository URL" required />
+          <button id="cloneRepoSubmitBtn" type="submit" class="hud-btn hud-btn-cyan">Clone</button>
+        </form>
+        <div id="repoListContainer" class="repo-list-container"></div>
+        <div id="repoFilesContainer" class="repo-files-container hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js?v=4"></script>
+</body>
+</html>

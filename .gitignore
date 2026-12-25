@@ -1,0 +1,9 @@
+node_modules/
+data/
+managed-repos/
+generated-apps/
+OpenJarvis/
+SHADOW OS.app/
+.DS_Store
+*.log
+.env
