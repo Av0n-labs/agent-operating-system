@@ -73,15 +73,15 @@ test('Simple Mode lifecycle: Planning -> Building -> Ready -> One-Click SHADOW L
     assert.equal(readyRun.steps.length, 5);
     assert.deepEqual(
       readyRun.steps.map((s) => s.assignedAgentId),
-      ['muse', 'claude', 'gpt', 'grok']
+      ['muse', 'claude', 'gpt', 'grok', 'gemini']
     );
     assert.deepEqual(
       readyRun.steps.map((s) => s.agentId),
-      ['muse', 'claude', 'gpt', 'grok']
+      ['muse', 'claude', 'gpt', 'grok', 'gemini']
     );
     assert.deepEqual(
       readyRun.steps.map((s) => s.botId),
-      ['muse', 'claude', 'gpt', 'grok']
+      ['muse', 'claude', 'gpt', 'grok', 'gemini']
     );
     assert.ok(readyRun.steps.every((s) => s.status === 'completed'));
     assert.ok(readyRun.launchableApp?.url);
@@ -543,7 +543,7 @@ test('Parallel broadcast dispatch across all 4 bots and subsets', async () => {
     });
     assert.equal(allRes.status, 200);
     const allData = await allRes.json();
-    assert.deepEqual(Object.keys(allData.results).sort(), ['claude', 'gpt', 'grok', 'muse']);
+    assert.deepEqual(Object.keys(allData.results).sort(), ['claude', 'gemini', 'gpt', 'grok', 'muse']);
     for (const botId of ['claude', 'muse', 'gpt', 'grok', 'gemini']) {
       assert.equal(allData.results[botId].botId, botId);
       assert.ok(allData.results[botId].output);
