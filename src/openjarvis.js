@@ -941,16 +941,18 @@ export class OpenJarvisBridge {
   // ---- Safe CLI Runner (doctor, eval, bench, workflow, scan, etc.) ----
 
   async runCli(args = []) {
-    const install = this.hasInstallation();
-    if (!install.venvReady) {
-      throw buildError('OpenJarvis CLI (.venv/bin/jarvis) is not installed.', 503);
-    }
+    // Validate untrusted input against the allowlist before touching the filesystem,
+    // so disallowed commands are always rejected with 400 regardless of install state.
     if (!Array.isArray(args) || args.length === 0 || typeof args[0] !== 'string') {
       throw buildError('CLI command array is required (e.g. ["doctor", "--json"]).', 400);
     }
     const sub = args[0].trim();
     if (!ALLOWED_CLI_COMMANDS.has(sub)) {
       throw buildError(`Disallowed OpenJarvis CLI subcommand "${sub}".`, 400);
+    }
+    const install = this.hasInstallation();
+    if (!install.venvReady) {
+      throw buildError('OpenJarvis CLI (.venv/bin/jarvis) is not installed.', 503);
     }
     const cleanArgs = ['--quiet', ...args.map((a) => String(a))];
     const start = Date.now();
